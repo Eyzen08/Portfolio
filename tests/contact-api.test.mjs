@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 const VALID = { name: 'EJ Medilo', email: 'ej@example.com', message: 'A project inquiry with enough detail.', _gotcha: '' };
-const ENVIRONMENT = ['UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN', 'CONTACT_IP_HASH_SECRET'];
+const ENVIRONMENT = ['UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN', 'KV_REST_API_URL', 'KV_REST_API_TOKEN', 'CONTACT_IP_HASH_SECRET'];
 
 test('contact endpoint shares an IP limit, forwards only allowed submissions, and fails closed', async t => {
   const savedEnvironment = new Map(ENVIRONMENT.map(name => [name, process.env[name]]));
@@ -105,4 +105,15 @@ test('contact endpoint shares an IP limit, forwards only allowed submissions, an
   const unavailable = await send(firstInstance, VALID, '198.51.100.5');
   assert.equal(unavailable.statusCode, 503);
   assert.equal(forwarded.length, 4, 'Limiter failures never fall through to Formspree');
+
+  limiterUnavailable = false;
+  providerUnavailable = false;
+  providerStatus = 200;
+  delete process.env.UPSTASH_REDIS_REST_URL;
+  delete process.env.UPSTASH_REDIS_REST_TOKEN;
+  process.env.KV_REST_API_URL = 'https://redis.example';
+  process.env.KV_REST_API_TOKEN = 'test-token';
+  const vercelIntegration = await send(firstInstance, VALID, '198.51.100.8');
+  assert.equal(vercelIntegration.statusCode, 200, 'Vercel Upstash integration variables are supported');
+  assert.equal(forwarded.length, 5);
 });

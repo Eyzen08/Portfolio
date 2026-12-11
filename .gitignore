@@ -6,3 +6,5 @@ public/
 node_modules/
 .qa/
 .private/certificate-originals/
+.vercel
+.env*

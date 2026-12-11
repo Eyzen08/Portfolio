@@ -71,8 +71,8 @@ function clientIp(req) {
 }
 
 async function checkRateLimit(req) {
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
   const secret = process.env.CONTACT_IP_HASH_SECRET;
   const ip = clientIp(req);
   if (!url || !token || !secret || !ip) throw new Error('Contact limiter is not configured');
