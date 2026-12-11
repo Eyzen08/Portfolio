@@ -16,7 +16,7 @@ test('Toyota is the second client project and appears throughout the portfolio',
   assert.equal(toyota.sourceUrl,'https://github.com/Eyzen08/toyota-heritage-ph');
   assert.equal(toyota.liveUrl,'https://toyota-heritage-ph.vercel.app/');
   for(const route of ['/','/projects/','/resume/','/activity/','/stack/'])assert.ok(page(route).content.includes(toyota.title),route);
-  assert.match(page('/').content,/Selected <sup>05<\/sup>/);
+  assert.match(page('/').content,/<p>Selected<\/p>/);
   assert.match(page('/').content,/Selected academic, client, and personal work/);
   assert.ok(page('/projects/').description.includes(toyota.title));
   for(const id of ['html5','css3','javascript','git','github','vercel'])assert.ok(technologies.find(tech=>tech.id===id).projects.includes(toyota.id),id);
@@ -57,13 +57,16 @@ test('case-study navigation cycles through the displayed project order',()=>{
 });
 
 test('all project artwork uses matching filled 16:9 frames',async()=>{
-  for(const route of ['/','/projects/']){
-    const covers=[...page(route).content.matchAll(/<span class="showcase-cover([^\"]*)">/g)].map(match=>match[1]);
-    assert.deepEqual(covers,projects.map(()=>''));
-  }
+  const home=page('/').content;
+  assert.equal((home.match(/<article class="project-photo-card" data-project-preview/g)||[]).length,projects.length);
+  for(const project of projects)assert.ok(home.includes(`class="project-photo" src="${project.previewScreens[0].src}"`));
+  const projectPage=page('/projects/').content;
+  const covers=[...projectPage.matchAll(/<span class="showcase-cover([^\"]*)">/g)].map(match=>match[1]);
+  assert.deepEqual(covers,projects.map(()=>''));
   const css=await readFile(new URL('../assets/redesign.css',import.meta.url),'utf8');
   assert.match(css,/\.showcase-cover\{[^}]*aspect-ratio:16\/9/);
   assert.match(css,/\.showcase-cover>img\{[^}]*object-fit:cover/);
+  assert.match(css,/\.project-photo\{[^}]*aspect-ratio:16\/9;object-fit:cover/);
   assert.match(css,/\.project-details-main \.preview-image\{[^}]*aspect-ratio:16\/9;object-fit:cover/);
   assert.match(css,/\.more-project>img\{[^}]*height:auto;aspect-ratio:16\/9;object-fit:cover/);
   assert.match(css,/\.picture-media>img\{[^}]*aspect-ratio:16\/9;object-fit:cover/);

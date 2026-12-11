@@ -6,6 +6,7 @@ import { renderPages, shell } from '../scripts/templates.mjs';
 const [profile, projects, technologies] = await Promise.all(['profile', 'projects', 'technologies'].map(async name => JSON.parse(await readFile(new URL(`../data/${name}.json`, import.meta.url)))));
 const pages = renderPages({ profile, projects, technologies });
 const home = pages.find(page => page.route === '/');
+const about = pages.find(page => page.route === '/about/');
 
 test('the single map lives behind the hero without the removed text actions', () => {
   const hero=home.content.slice(0,home.content.indexOf('id="about"'));
@@ -18,7 +19,9 @@ test('the single map lives behind the hero without the removed text actions', ()
 
 test('Home opens with the complete professional overview and renders each interactive component once', () => {
   const overview = home.content.slice(0, home.content.indexOf('id="projects"'));
-  for (const text of [profile.name, profile.role, profile.aboutSummary, profile.goal, profile.intro, 'About Me']) assert.ok(overview.includes(text), text);
+  const emphasizedSummary = profile.aboutSummary.replace(profile.name, `<strong>${profile.name}</strong>`);
+  assert.ok(overview.includes(emphasizedSummary), 'The complete summary highlights the full name');
+  for (const text of [profile.name, profile.role, profile.goal, profile.intro, 'About Me']) assert.ok(overview.includes(text), text);
   for (const marker of ['data-gallery', 'data-location-map']) assert.ok(overview.includes(marker), `${marker} belongs in the overview`);
   for (const marker of ['data-gallery', 'data-location-map', 'data-moving-strip']) assert.equal([...home.content.matchAll(new RegExp(`${marker}(?=[\\s>])`, 'g'))].length, 1, `${marker} is rendered once`);
   assert.doesNotMatch(home.content, /editorial-hero|hero-project|data-hobby-/);
@@ -28,6 +31,10 @@ test('Home opens with the complete professional overview and renders each intera
   assert.ok(positions.every(index => index >= 0));
   assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
   assert.match(overview, /fetchpriority="high"/);
+});
+
+test('About page heading is More About Me', () => {
+  assert.match(about.content, /<h1>More About Me<\/h1>/);
 });
 
 test('Home menu scrolls to existing sections while detailed pages and footer retain their routes', () => {

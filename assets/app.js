@@ -2,6 +2,7 @@ import { initDecks, initProjectPreviews } from './decks.js';
 import { initHome } from './home.js';
 import { initLocationMap } from './location-map.js';
 import { initMotion, playMotion } from './motion.js';
+import { initProjectCarousel } from './project-carousel.js';
 export function matchesFilter(item, query, category) {
   return (category === 'all' || item.category.toLowerCase() === category.toLowerCase()) &&
     query.trim().toLowerCase().split(/\s+/).every(word => item.search.toLowerCase().includes(word));
@@ -13,6 +14,17 @@ export function resolveTheme(saved, prefersDark) {
 
 if (typeof document !== 'undefined') {
   const root = document.documentElement;
+  const backLink = document.querySelector('.back-home-link');
+  if (backLink && document.referrer && window.history.length > 1) {
+    const previousPage = new URL(document.referrer);
+    if (previousPage.origin === window.location.origin) {
+      backLink.href = `${previousPage.pathname}${previousPage.search}${previousPage.hash}`;
+      backLink.addEventListener('click', event => {
+        event.preventDefault();
+        window.history.back();
+      });
+    }
+  }
   const motionToggle=document.querySelector('[data-motion-toggle]');
   const updateMotion=()=>{
     if(!motionToggle)return;
@@ -29,6 +41,7 @@ if (typeof document !== 'undefined') {
     updateMotion();document.dispatchEvent(new Event('motionchange'));
   });
   initDecks();
+  initProjectCarousel();
   initProjectPreviews();
   initLocationMap();
   if (document.querySelector('[data-home]')) initHome();
@@ -143,8 +156,21 @@ if (typeof document !== 'undefined') {
     button.textContent = 'Submitting…';
     status.textContent = '';
     try {
-      const response = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
-      if (!response.ok) throw new Error('Submission failed');
+      const fields = Object.fromEntries(new FormData(form).entries());
+      const response = await fetch(form.action, { method: 'POST', body: JSON.stringify(fields), headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(15000) });
+      if (response.status === 429) {
+        const retryAfter = Number(response.headers?.get('Retry-After'));
+        status.textContent = `Too many recent attempts. ${retryAfter > 0 ? `Please wait ${retryAfter} seconds before trying again. ` : ''}Your message is still here.`;
+        return;
+      }
+      if (response.status === 503) {
+        status.textContent = 'Contact is temporarily unavailable. Your message is still here; please try later or use the email link.';
+        return;
+      }
+      if (!response.ok) {
+        status.textContent = 'The message could not be sent. Your text is still here; please try again or use the email link.';
+        return;
+      }
       status.textContent = 'Your inquiry was submitted. You can also contact me directly by email.';
       form.reset();
     } catch {

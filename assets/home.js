@@ -37,6 +37,26 @@ export function currentSection(sections, viewportHeight) {
   return active;
 }
 export function initHome() {
+  for (const row of document.querySelectorAll('.experience-row')) {
+    const summary = row.querySelector('summary');
+    let mouseHover = false;
+    row.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'mouse') return;
+      mouseHover = true;
+      row.open = true;
+    });
+    row.addEventListener('pointerleave', event => {
+      if (event.pointerType !== 'mouse' || !mouseHover) return;
+      mouseHover = false;
+      row.open = false;
+    });
+    summary?.addEventListener('click', event => {
+      if (!mouseHover || event.detail === 0) return;
+      event.preventDefault();
+      row.open = true;
+    });
+  }
+
   const sphere = document.querySelector('[data-sphere]');
   const presentation = sphere?.querySelector('[data-sphere-presentation]');
   const strip = document.querySelector('[data-moving-strip]');

@@ -366,6 +366,10 @@ body::before { display: none; }
 
 /* Project discovery and manual full-size screenshots. */
 .projects-page .page-intro { padding-block: 44px 28px; }
+.back-home-link { position: fixed; z-index: 19; top: max(88px, calc(72px + env(safe-area-inset-top, 0px))); left: max(14px, calc((100vw - 1440px) / 2 + 14px)); display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--text); font-size: 12px; font-weight: 500; transition: transform var(--motion-ui) var(--motion-ease), border-color var(--motion-ui); }
+.back-home-link .icon { width: 16px; height: 16px; }
+.back-home-link:hover { border-color: var(--text); transform: translateX(-2px); }
+.back-home-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .projects-page .page-intro h1 { font-size: clamp(38px, 4vw, 54px); margin-bottom: 12px; }
 .projects-page .page-intro > p { font-size: 18px; margin-bottom: 0; }
 .projects-browser .filter-controls { display: grid; grid-template-columns: minmax(200px, 500px) 1fr; gap: 14px 24px; align-items: center; padding-bottom: 24px; }

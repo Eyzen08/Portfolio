@@ -4,23 +4,35 @@ import {readFile} from 'node:fs/promises';
 import {renderPages} from '../scripts/templates.mjs';
 const [profile,projects,technologies]=await Promise.all(['profile','projects','technologies'].map(async name=>JSON.parse(await readFile(new URL(`../data/${name}.json`,import.meta.url)))));
 const pages=renderPages({profile,projects,technologies});
-test('Home and Projects share static composed covers, one Featured project and complete shared details',()=>{
+test('Home carousel links to All Projects while Projects keeps full cards and shared details',()=>{
   for(const route of ['/','/projects/']){
     const html=pages.find(page=>page.route===route).content;
-    const rows=[...html.matchAll(/<article class="(?:project-feature|project-card)[\s\S]*?<\/article>/g)].map(m=>m[0]);
+    const homeRoute=route==='/';
+    const rows=[...html.matchAll(homeRoute
+      ? /<article class="project-photo-card" data-project-preview[\s\S]*?<\/article>/g
+      : /<article class="(?:project-feature|project-card)[\s\S]*?<\/article>/g)].map(m=>m[0]);
     assert.equal(rows.length,projects.length);
-    assert.equal((html.match(/class="featured-badge"/g)||[]).length,1);
+    assert.equal((html.match(/class="featured-badge"/g)||[]).length,homeRoute?0:1);
     rows.forEach((row,i)=>{
-      assert.match(row,/class="showcase-cover[ "]/);
       assert.doesNotMatch(row,/data-deck-compact|data-deck-card/);
-      assert.ok(row.includes(`href="${projects[i].previewScreens[0].src}"`));
-      assert.ok(row.includes(`href="/projects/${projects[i].id}/"`));
-      assert.ok(row.includes(`href="${projects[i].sourceUrl}"`));
-      assert.match(row,/class="brand-icon/);
+      if(homeRoute){
+        assert.match(row,/class="project-photo"/);
+        assert.ok(row.includes(`src="${projects[i].previewScreens[0].src}"`));
+        assert.ok(row.includes(`href="/projects/#project-${projects[i].id}"`));
+        assert.doesNotMatch(row,/data-details-open|data-project-id=/);
+        assert.doesNotMatch(row,/project-role|project-summary|class="tags"|Source|Live Site/);
+      }else{
+        assert.match(row,/class="showcase-cover[ "]/);
+        assert.ok(row.includes(`href="${projects[i].previewScreens[0].src}"`));
+        assert.ok(row.includes(`href="/projects/${projects[i].id}/"`));
+        assert.ok(row.includes(`href="${projects[i].sourceUrl}"`));
+        assert.match(row,/class="brand-icon/);
+      }
       const gallery=html.match(new RegExp(`<section data-project-panel="${projects[i].id}"[\\s\\S]*?</section>`))[0];
       assert.equal((gallery.match(/data-preview-slide/g)||[]).length,1);
       assert.doesNotMatch(gallery,/data-preview-prev|data-preview-next|data-preview-count|data-preview-select/);
       assert.ok(gallery.includes(projects[i].previewScreens[0].caption));
+      assert.ok(gallery.includes(projects[i].role.replaceAll('&','&amp;')));
     });
   }
 });

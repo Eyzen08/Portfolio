@@ -27,6 +27,18 @@ test('public signature-redacted PNGs retain the verified image pixels and dimens
   }
 });
 
+test('AWS Academy preview is the supplied issued certificate image',async()=>{
+  const item=profile.certifications.find(item=>item.title==='AWS Academy Graduate – Cloud Foundations');
+  assert.ok(item);
+  assert.equal(item.status,undefined);
+  assert.equal(item.preview.src,'/assets/certifications/aws-academy-cloud-foundations.png');
+  const bytes=await readFile(new URL('../assets/certifications/aws-academy-cloud-foundations.png',import.meta.url));
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),'01b3b7d5b86ea4c5841c332bdfa42db0b26882e023565a506e18ca244924e6bc');
+  assert.equal(bytes.subarray(1,4).toString(),'PNG');
+  assert.equal(bytes.readUInt32BE(16),item.preview.width);
+  assert.equal(bytes.readUInt32BE(20),item.preview.height);
+});
+
 test('all ten certificates are static previews without original-document destinations',()=>{
   for(const route of ['/','/training/']){
     const html=pages.find(page=>page.route===route).content;

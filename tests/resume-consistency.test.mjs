@@ -19,11 +19,17 @@ test('updated résumé facts reach Home, training, résumé and metadata', () =>
     assert.doesNotMatch(html, /Admission Office/);
     for (const item of profile.certifications) assert.ok(html.includes(item.title.replaceAll('&', '&amp;')));
   }
+  const resume = pages.find(page => page.route === '/resume/').content;
+  assert.match(resume, /<a class="button primary" href="[^"]+" download>Download Resume/);
+  const viewResume = resume.match(/<a class="button" href="([^"]+)" target="_blank" rel="noopener noreferrer">View Resume/);
+  assert.equal(viewResume?.[1], profile.resumePdf);
+  assert.doesNotMatch(resume, /data-print|Print Resume/);
   assert.ok(pages.find(page => page.route === '/').title.includes(profile.positioning));
   for (const name of ['TypeScript', 'Tailwind CSS', 'Role-based access control', 'Cookie-based sessions', 'CSRF protection']) assert.ok(technologies.some(tech => tech.name === name), name);
+  const home = pages.find(page => page.route === '/').content;
   for (const project of projects) {
-    const home = pages.find(page => page.route === '/').content;
-    for (const text of [project.category, project.status, project.contribution, String(project.year)]) assert.ok(home.includes(text), text);
+    const details = home.match(new RegExp(`<section data-project-panel="${project.id}"[\\s\\S]*?</section>`))[0];
+    for (const text of [project.category, project.status, project.role, project.summary]) assert.ok(details.includes(text.replaceAll('&', '&amp;')), text);
   }
 });
 

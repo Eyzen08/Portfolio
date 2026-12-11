@@ -65,7 +65,11 @@ test('globe shows branded technologies and AI tools while all skills retain thei
     const href=tech.projects.length?`/projects/${tech.projects[0]}/`:'/resume/#skills';
     assert.ok(skills.includes(`href="${href}"`),href);
   }
-  assert.match(skills,/Familiar languages/);
+  assert.doesNotMatch(skills,/Familiar languages/);
+  const programmingLanguages=skills.match(/<section class="skill-group"><h3>Programming Languages<\/h3>([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(programmingLanguages);
+  assert.equal((programmingLanguages.match(/<ul class="sphere-evidence">/g)||[]).length,1);
+  for(const tech of technologies.filter(tech=>tech.category==='Programming Languages'))assert.ok(programmingLanguages.includes(`<span>${tech.name}</span>`),tech.name);
   assert.match(skills,/AI Tools I Use/);
   assert.match(skills,/href="#ai"/);
   for(const tool of profile.aiTools) assert.ok(skills.includes(`<li data-sphere-item data-name="${tool.name}"><img src="${tool.logo}"`),tool.name);

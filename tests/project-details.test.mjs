@@ -8,8 +8,12 @@ test('overview pages use one shared project-details dialog outside filterable ro
   for(const route of ['/','/projects/']){
     const html=renderPages({profile,projects,technologies}).find(p=>p.route===route).content;
     assert.equal((html.match(/data-project-viewer/g)||[]).length,1);
-    const rows=[...html.matchAll(/<article class="(?:project-feature|project-card)[\s\S]*?<\/article>/g)].map(m=>m[0]);
-    for(const row of rows){assert.doesNotMatch(row,/<dialog/);assert.match(row,/aria-controls="project-details-viewer"/);}
+    const rows=[...html.matchAll(/<article class="(?:project-photo-card|project-feature|project-card)[\s\S]*?<\/article>/g)].map(m=>m[0]);
+    for(const row of rows){
+      assert.doesNotMatch(row,/<dialog/);
+      if(route==='/'&&row.includes('project-photo-card'))assert.match(row,/href="\/projects\/#project-[^"]+"/);
+      else assert.match(row,/aria-controls="project-details-viewer"/);
+    }
     assert.ok(html.indexOf('data-project-viewer')>html.lastIndexOf('</article>'));
     assert.ok(html.includes('data-project-panel="sti-vio-log"'));assert.ok(html.includes('data-project-panel="kwiztorya"'));assert.match(html,/More Work/);assert.doesNotMatch(html,/data-project-switch/);
     assert.ok(html.includes('href="https://stiviolog.com/" >Live Site'));
@@ -41,7 +45,11 @@ test('project views omit full-image links and popups recommend every other proje
         assert.equal((footer.match(new RegExp(`data-project-id="${other.id}"`,'g'))||[]).length,1);
       }
       assert.ok(!footer.includes(`href="/projects/${project.id}/"`));
-      assert.ok(html.includes(`class="project-screenshot-link" href="${project.previewScreens[0].src}"`));
+      if(route==='/')assert.ok(html.includes(`class="project-photo-link" href="/projects/#project-${project.id}" aria-label="View ${project.title} in All Projects"`));
+      else {
+        assert.ok(html.includes(`id="project-${project.id}"`));
+        assert.ok(html.includes(`class="project-screenshot-link" href="${project.previewScreens[0].src}"`));
+      }
     }
   }
   for(const project of projects){
@@ -73,8 +81,15 @@ function fixture(t,{supported=true,throws=false,count=4,navigation=true}={}){
   const last=element();const classes=new Set();
   const dialog=Object.assign(element(),{open:false,scrollTop:44,querySelector:s=>({'[data-project-title]':title,'[data-project-thumbnail]':thumb,'[data-project-featured]':featured,'[data-preview-close]':close}[s]),querySelectorAll:s=>s==='[data-project-panel]'?panels:s==='[data-project-switch]'?switches:[close,last],getBoundingClientRect:()=>({left:10,top:10,right:500,bottom:500}),close(){this.open=false;this.listeners.close();}});
   if(supported)dialog.showModal=function(){if(throws)throw Error('unavailable');this.open=true;this.opens=(this.opens||0)+1;};
-  globalThis.document={activeElement:null,querySelector:()=>dialog,querySelectorAll:s=>s==='[data-details-open]'?[...links,...switches]:[],documentElement:{dataset:{motion:'full'},classList:{add:s=>classes.add(s),remove:s=>classes.delete(s)}}};
-  initProjectPreviews();return {dialog,panels,links,switches,close,last,title,thumb,featured,classes};
+  const zoomImage=Object.assign(element(),{src:'',alt:'',removeAttribute(name){if(name==='src')this.src='';}});
+  const zoomCaption=element(),zoomClose=element();
+  const imageDialog=Object.assign(element(),{open:false,querySelector:s=>({'[data-project-image]':zoomImage,'[data-project-image-caption]':zoomCaption,'[data-project-image-close]':zoomClose}[s]),showModal(){this.open=true;},close(){this.open=false;this.listeners.close?.();}});
+  const imageTriggers=projects.map((project,index)=>{
+    const source=Object.assign(element(),{src:`/${project.id}-large.png`,currentSrc:`/${project.id}-large.png`,alt:`${project.title} project screenshot`});
+    return Object.assign(element({imageCaption:`Overview — ${project.title}`}),{querySelector:s=>s==='.preview-image'?source:null});
+  });
+  globalThis.document={activeElement:null,querySelector:s=>s==='[data-project-image-viewer]'?imageDialog:dialog,querySelectorAll:s=>s==='[data-details-open]'?[...links,...switches]:s==='[data-image-preview]'?imageTriggers:[],documentElement:{dataset:{motion:'full'},classList:{add:s=>classes.add(s),remove:s=>classes.delete(s)}}};
+  initProjectPreviews();return {dialog,panels,links,switches,close,last,title,thumb,featured,classes,imageDialog,imageTriggers,zoomImage,zoomCaption,zoomClose};
 }
 function click(node,extra={}){let prevented=false;node.listeners.click?.({button:0,currentTarget:node,preventDefault(){prevented=true;},...extra});return prevented;}
 test('STI details wraps images, traps focus and restores its external opener',t=>{
@@ -86,6 +101,19 @@ test('STI details wraps images, traps focus and restores its external opener',t=
  f.close.focus();f.dialog.listeners.keydown({key:'Tab',shiftKey:true,preventDefault(){}});assert.equal(document.activeElement,f.last);
  f.dialog.listeners.keydown({key:'Tab',shiftKey:false,preventDefault(){}});assert.equal(document.activeElement,f.close);
  f.close.listeners.click();assert.equal(f.dialog.open,false);assert.equal(f.classes.size,0);assert.equal(document.activeElement,f.links[0]);
+});
+
+test('project screenshots open a closable large-image preview above the project details',t=>{
+  const f=fixture(t);click(f.links[0]);click(f.imageTriggers[0]);
+  assert.equal(f.imageDialog.open,true);
+  assert.equal(f.zoomImage.src,`/${projects[0].id}-large.png`);
+  assert.equal(f.zoomImage.alt,`${projects[0].title} project screenshot`);
+  assert.equal(f.zoomCaption.textContent,`Overview — ${projects[0].title}`);
+  click(f.zoomClose);
+  assert.equal(f.imageDialog.open,false);
+  assert.equal(f.dialog.open,true,'closing the image preview keeps project details open');
+  assert.equal(f.zoomImage.src,'');
+  assert.equal(f.zoomCaption.textContent,'');
 });
 
 test('More Work switches all details in place and closing restores the original external opener',t=>{

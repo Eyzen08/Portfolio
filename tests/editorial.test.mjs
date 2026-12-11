@@ -11,20 +11,23 @@ test('summary Home puts the professional overview before project evidence',()=>{
   const positions=ids.map(id=>home.indexOf(`id="${id}"`));
   assert.ok(positions.every(index=>index>=0));
   assert.deepEqual(positions,[...positions].sort((a,b)=>a-b));
-  assert.ok(home.includes(profile.aboutSummary));
-  assert.match(home,/href="#projects"/);assert.match(home,/href="\/resume\/"[^>]*>View Resume/);
+  assert.ok(home.includes(profile.aboutSummary.replace(profile.name, `<strong>${profile.name}</strong>`)));
+  assert.match(home,/href="#projects"/);assert.match(home,/href="\/resume\/"[^>]*>Explore My Resume/);
   assert.doesNotMatch(home,/class="bento-grid"|data-project-rail/);
-  const features=[...home.matchAll(/<article class="project-feature[\s\S]*?<\/article>/g)].map(match=>match[0]);
-  assert.equal(features.length,projects.length);
+  const photos=[...home.matchAll(/<article class="project-photo-card" data-project-preview[\s\S]*?<\/article>/g)].map(match=>match[0]);
+  assert.equal(photos.length,projects.length);
   projects.forEach((project,i)=>{
-    assert.ok(features[i].includes(project.title));assert.ok(features[i].includes(project.role.replaceAll('&','&amp;')));
-    assert.ok(features[i].includes(`href="/projects/${project.id}/"`));
-    assert.ok(features[i].includes(`href="${project.sourceUrl}"`));
-    assert.match(features[i],/class="tags"/);
-    if(project.liveUrl)assert.ok(features[i].includes(`href="${project.liveUrl}"`));
-    else assert.doesNotMatch(features[i],/Open Live Platform/);
+    assert.ok(photos[i].includes(`src="${project.previewScreens[0].src}"`));
+    assert.ok(photos[i].includes(`href="/projects/#project-${project.id}"`));
+    assert.ok(photos[i].includes(`<p class="project-photo-category">${project.category.replaceAll('&','&amp;')}</p>`));
+    assert.ok(photos[i].includes(`<h3 class="project-photo-title">${project.title}</h3>`));
+    assert.doesNotMatch(photos[i],/project-role|project-summary|class="tags"|Source|Live Site/);
+    const details=home.match(new RegExp(`<section data-project-panel="${project.id}"[\\s\\S]*?</section>`))[0];
+    assert.ok(details.includes(project.title));assert.ok(details.includes(project.role.replaceAll('&','&amp;')));
+    assert.ok(details.includes(`href="${project.sourceUrl}"`));
+    if(project.liveUrl)assert.ok(details.includes(`href="${project.liveUrl}"`));
   });
-  assert.match(features[1],/data-details-open/);
+  assert.doesNotMatch(photos[1],/data-details-open|data-project-id=|project-photo-category"><span>\d+/);
   assert.match(home,/I review and test AI-generated suggestions/);
 });
 

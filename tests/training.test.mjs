@@ -79,7 +79,6 @@ test('unsigned certificate previews remain unchanged and TESDA issuer remains ac
 test('pending academic certificates show a status badge without changing issued credential cards', () => {
   const training = pages.find(page => page.route === '/training/').content;
   for (const title of [
-    'AWS Academy Graduate – Cloud Foundations',
     'Ethical Hacking Essentials (EHE)',
     'SAP S/4HANA – Academic Training'
   ]) {
@@ -87,10 +86,12 @@ test('pending academic certificates show a status badge without changing issued 
     assert.match(card, /certificate-status-badge/);
     assert.match(card, /Certification Pending/);
   }
+  const aws = training.match(/<article class="certification-card card">(?:(?!<\/article>).)*AWS Academy Graduate – Cloud Foundations(?:(?!<\/article>).)*<\/article>/s)[0];
+  assert.doesNotMatch(aws, /certificate-status-badge|Certification Pending/);
+  assert.match(aws, /aws-academy-cloud-foundations\.png/);
   const issued = training.match(/<article class="certification-card card">(?:(?!<\/article>).)*Azure AI Fundamentals(?:(?!<\/article>).)*<\/article>/s)[0];
   assert.doesNotMatch(issued, /certificate-status-badge/);
   for (const preview of [
-    'aws-academy-cloud-foundations-preview.jpg',
     'ethical-hacking-essentials-preview.jpg',
     'sap-s4hana-academic-training-preview.jpg'
   ]) assert.ok(training.includes(preview), preview);

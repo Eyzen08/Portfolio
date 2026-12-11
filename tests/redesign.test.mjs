@@ -56,13 +56,16 @@ test('summary overview retains factual background, professional summary and read
 
 test('Home and About share professional AI content without hobbies', () => {
   const about = page('/about/');
-  assert.match(about, /<h1>About Me<\/h1>/);
+  assert.match(about, /<h1>More About Me<\/h1>/);
   assert.match(about, /How I Use AI/);
   assert.match(about, /Learning AI Engineering/);
-  for (const html of [page('/'), about]) {
+  for (const [html, isHome] of [[page('/'), true], [about, false]]) {
     for (const field of ['aboutSummary', 'aiApproach', 'aiLearning']) {
       assert.equal(typeof profile[field], 'string', field);
-      assert.ok(html.includes(profile[field]), `${field} is rendered`);
+      const expected = isHome && field === 'aboutSummary'
+        ? profile.aboutSummary.replace(profile.name, `<strong>${profile.name}</strong>`)
+        : profile[field];
+      assert.ok(html.includes(expected), `${field} is rendered`);
     }
     assert.doesNotMatch(html, /data-hobby-|\/assets\/hobbies\/|Beyond the Code|Artwork Credits/);
   }

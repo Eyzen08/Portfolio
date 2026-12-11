@@ -2,7 +2,7 @@
 
 ## Academic portfolio preview certificates — November 2026
 
-Three additional static JPEG previews in `certifications/` support completed STI academic courses whose official school certificates are not yet issued: `aws-academy-cloud-foundations-preview.jpg`, `ethical-hacking-essentials-preview.jpg`, and `sap-s4hana-academic-training-preview.jpg`. These owner-supplied images are published unchanged (watermark, blur, and disclaimer baked in). They are portfolio presentation previews only and are not presented as issued credentials.
+Two static JPEG previews in `certifications/` support completed STI academic courses whose official school certificates are not yet issued: `ethical-hacking-essentials-preview.jpg` and `sap-s4hana-academic-training-preview.jpg`. These owner-supplied images are published unchanged (watermark, blur, and disclaimer baked in). The AWS Academy entry now uses the owner-supplied certificate of completion at `aws-academy-cloud-foundations.png`, published unchanged and no longer marked pending.
 
 ## Certificate privacy previews — 27 October 2026
 
@@ -52,7 +52,20 @@ Devicon's MIT notice is retained at [icons/Devicon-LICENSE](icons/Devicon-LICENS
 
 `express`, `github`, `gradle`, `vercel`, `socketio`, `render`, and `instagram` need the site's monochrome logo treatment on dark backgrounds. For external SVG images, use an appropriate light CSS filter in the dark theme. Do not apply that filter to the colored technology or LinkedIn/Facebook logos. Keep adequate clear space around the Render mark; use black on light backgrounds and white on dark backgrounds.
 
-All 23 SVG files parse as SVG, declare a `viewBox`, and contain no embedded scripts or JavaScript links. Link labels and decorative-image `alt` handling belong to the site templates.
+The original 23 technology and social SVGs in this source set parse as SVG, declare a `viewBox`, and contain no embedded scripts or JavaScript links. Link labels and decorative-image `alt` handling belong to the site templates.
+
+## Technology skill icons — December 2026
+
+Each technology in `data/technologies.json` resolves to its own local SVG. Use a vendor mark where one exists; the custom marks below are original technical illustrations for standards, APIs, libraries, or concepts without a separate vendor logo.
+
+| Local file | Source | Notice |
+| --- | --- | --- |
+| `icons/flutter.svg`, `icons/dart.svg` | Simple Icons originals at the pinned [`4d29a35`](https://github.com/simple-icons/simple-icons/tree/4d29a35c954699b389a834aacc97dd6e7e74143c/icons) revision; brand colors applied locally | CC0-1.0; see [license](icons/Simple-Icons-LICENSE.md) and [trademark disclaimer](icons/Simple-Icons-DISCLAIMER.md). Flutter and Dart remain their owners' trademarks. |
+| `icons/playwright.svg` | Official [Playwright logo](https://playwright.dev/img/playwright-logo.svg) | Playwright trademark; used to identify the testing tool, with no endorsement implied. |
+| `icons/riverpod.svg` | Official [Riverpod site logo](https://riverpod.dev/img/logo.svg) | Riverpod project mark; used to identify the library, with no endorsement implied. |
+| `icons/node-test-runner.svg`, `sql.svg`, `xml.svg`, `sharedpreferences.svg`, `pdfkit.svg`, `exceljs.svg`, `responsive.svg`, `rest.svg`, `rbac.svg`, `sessions.svg`, `csrf.svg`, `sharp.svg`, `go_router.svg` | Original local technical illustrations | These are not vendor trademarks or claims of official product logos. |
+
+The SVGs are included in the repository and have no runtime network dependencies.
 
 ## Public project images
 
@@ -88,7 +101,7 @@ All outputs are 420 × 860, smaller than the sampled display region. Quad order 
 
 The CSS phone frame is a presentation aid, with no invented device controls. The Story Mode chapter-count placeholders remain visible. Captions identify the recorded demo as the source. The research PDF provides context and design material; it is not published or used as proof of measured learning outcomes.
 
-`icons/python.svg`, `php.svg`, `csharp.svg`, `mysql.svg`, and `vscode.svg` use the same pinned Devicon revision and MIT notice above. `database.svg`, `code.svg`, and `document.svg` are general interface symbols for SQL, XML/SharedPreferences, and export libraries; they are not invented product logos. The EJ mark, workflow illustrations, and social preview were recolored to the approved neutral/blue palette; the social PNG was regenerated from its SVG.
+`icons/python.svg`, `php.svg`, `csharp.svg`, `mysql.svg`, and `vscode.svg` use the same pinned Devicon revision and MIT notice above. `database.svg`, `code.svg`, and `document.svg` remain general interface symbols; technology skills instead use the individual marks documented above. The EJ mark, workflow illustrations, and social preview were recolored to the approved neutral/blue palette; the social PNG was regenerated from its SVG.
 
 `resume/ej-christian-medilo-resume.pdf` is the owner-supplied updated document, 50,846 bytes. SHA-256 matches the supplied file: `8b918650807cfb1c629702f47d8e9d66d03f2f2d83b598d5b83681ddfd21c818`. Its contents were not edited.
 

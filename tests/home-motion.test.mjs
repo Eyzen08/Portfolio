@@ -16,6 +16,7 @@ test('Home without a hobby carousel starts the sphere and suspends offscreen/hid
   t.after(()=>{for(const key of keys){if(saved.get(key))Object.defineProperty(globalThis,key,saved.get(key));else delete globalThis[key];}});
   for(const [hasCanvas,hasOptional] of [[true,true],[false,true],[true,false]]){
     const sphere=element(),strip=element(),gallery=element();
+    const experienceRows=Array.from({length:2},()=>{const row=element(),summary=element();row.open=false;row.querySelector=selector=>selector==='summary'?summary:null;return {row,summary};});
     let duration;strip.querySelector=()=>({offsetWidth:4500});strip.style.setProperty=(key,value)=>{if(key==='--tool-duration')duration=value;};
     const presentation=element();presentation.hidden=true;
     gallery.querySelectorAll=()=>[element()];
@@ -25,7 +26,7 @@ test('Home without a hobby carousel starts the sphere and suspends offscreen/hid
     const sphereNodes={'canvas':canvas,'[data-sphere-name]':element(),'[data-sphere-presentation]':presentation};
     sphere.querySelector=selector=>sphereNodes[selector];sphere.querySelectorAll=()=>['React','Java'].map(name=>{const item=element();item.dataset.name=name;item.querySelector=()=>({src:'/icon.svg'});return item;});
     const nodes={'[data-sphere]':sphere,'[data-moving-strip]':hasOptional?strip:null,'[data-gallery]':hasOptional?gallery:null};
-    const doc=element();doc.documentElement={dataset:{theme:'light'}};doc.hidden=false;doc.querySelector=selector=>nodes[selector] ?? null;globalThis.document=doc;
+    const doc=element();doc.documentElement={dataset:{theme:'light'}};doc.hidden=false;doc.querySelector=selector=>nodes[selector] ?? null;doc.querySelectorAll=selector=>selector==='.experience-row'?experienceRows.map(item=>item.row):[];globalThis.document=doc;
     globalThis.window={devicePixelRatio:1,innerHeight:900,addEventListener(){}};
     const media={matches:false,listeners:{},addEventListener(type,fn){this.listeners[type]=fn;}};globalThis.matchMedia=()=>media;
     let themeChanged;globalThis.MutationObserver=class{constructor(fn){themeChanged=fn;}observe(){}};
@@ -38,6 +39,13 @@ test('Home without a hobby carousel starts the sphere and suspends offscreen/hid
     let now=0;
     const advance=milliseconds=>{for(let end=now+milliseconds;now<end;){now+=16;const callbacks=[...frames.values()];frames.clear();callbacks.forEach(callback=>callback(now));}};
     initHome();
+    const {row,summary}=experienceRows[0];
+    row.listeners.pointerenter({pointerType:'mouse'});assert.equal(row.open,true,'Mouse hover opens the experience');
+    let prevented=false;summary.listeners.click({detail:1,preventDefault(){prevented=true;}});
+    assert.equal(prevented,true);assert.equal(row.open,true,'Mouse click does not collapse the hover-open disclosure');
+    row.listeners.pointerleave({pointerType:'mouse'});assert.equal(row.open,false,'Moving the pointer away closes the experience');
+    experienceRows[1].row.listeners.pointerenter({pointerType:'touch'});
+    assert.equal(experienceRows[1].row.open,false,'Touch interactions keep native disclosure behavior');
     if(hasOptional)assert.equal(duration,'100s','Strip covers its measured group width at 45px per second');
     assert.equal(presentation.hidden,!hasCanvas,'Sphere is shown automatically only when canvas works');
     assert.equal(frames.size,0,'No offscreen animation loop');

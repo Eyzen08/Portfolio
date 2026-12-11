@@ -223,7 +223,7 @@
   },
   {
     "id": "sql",
-    "iconId": "database",
+    "iconId": "sql",
     "name": "SQL",
     "category": "Programming Languages",
     "description": "Relational queries and data modelling with PostgreSQL.",
@@ -271,7 +271,7 @@
   },
   {
     "id": "xml",
-    "iconId": "code",
+    "iconId": "xml",
     "name": "XML",
     "category": "Mobile Development",
     "description": "Native Android layouts and application resources.",
@@ -282,7 +282,7 @@
   },
   {
     "id": "sharedpreferences",
-    "iconId": "code",
+    "iconId": "sharedpreferences",
     "name": "SharedPreferences",
     "category": "Mobile Development",
     "description": "Local quiz progression in Kwiztorya and demo-mode shopping state in Epicyclic.",
@@ -303,7 +303,7 @@
   },
   {
     "id": "pdfkit",
-    "iconId": "document",
+    "iconId": "pdfkit",
     "name": "PDFKit",
     "category": "Tools and Workflow",
     "description": "PDF document and certificate generation in STI Vio-Log.",
@@ -314,7 +314,7 @@
   },
   {
     "id": "exceljs",
-    "iconId": "document",
+    "iconId": "exceljs",
     "name": "ExcelJS",
     "category": "Tools and Workflow",
     "description": "Spreadsheet reports and exports in STI Vio-Log.",
@@ -349,7 +349,7 @@
     "description": "Responsive layout and accessible interface development.",
     "projects": [],
     "label": "Listed in my resume",
-    "iconId": "code",
+    "iconId": "responsive",
     "evidenceUrl": "/resume/#skills"
   },
   {
@@ -361,7 +361,7 @@
       "sti-vio-log"
     ],
     "label": "Used in a project",
-    "iconId": "code",
+    "iconId": "rest",
     "evidenceUrl": "/resume/#skills"
   },
   {
@@ -373,7 +373,7 @@
       "sti-vio-log"
     ],
     "label": "Used in a project",
-    "iconId": "code",
+    "iconId": "rbac",
     "evidenceUrl": "/resume/#skills"
   },
   {
@@ -385,7 +385,7 @@
       "sti-vio-log"
     ],
     "label": "Used in a project",
-    "iconId": "code",
+    "iconId": "sessions",
     "evidenceUrl": "/resume/#skills"
   },
   {
@@ -397,7 +397,7 @@
       "sti-vio-log"
     ],
     "label": "Used in a project",
-    "iconId": "code",
+    "iconId": "csrf",
     "evidenceUrl": "/resume/#skills"
   },
   {
@@ -419,7 +419,7 @@
       "memochro"
     ],
     "label": "Used in a project",
-    "iconId": "code"
+    "iconId": "sharp"
   },
   {
     "id": "playwright",
@@ -429,12 +429,10 @@
     "projects": [
       "memochro"
     ],
-    "label": "Used in a project",
-    "iconId": "code"
+    "label": "Used in a project"
   },
   {
     "id": "flutter",
-    "iconId": "code",
     "name": "Flutter",
     "category": "Mobile Development",
     "description": "Cross-platform UI toolkit for the Epicyclic storefront and navigation layers.",
@@ -445,7 +443,6 @@
   },
   {
     "id": "dart",
-    "iconId": "code",
     "name": "Dart",
     "category": "Programming Languages",
     "description": "Application language for Epicyclic models, repositories, and screen logic.",
@@ -456,7 +453,6 @@
   },
   {
     "id": "riverpod",
-    "iconId": "code",
     "name": "Riverpod",
     "category": "Mobile Development",
     "description": "State management and dependency wiring in Epicyclic.",
@@ -467,7 +463,6 @@
   },
   {
     "id": "go_router",
-    "iconId": "code",
     "name": "go_router",
     "category": "Mobile Development",
     "description": "Declarative routing and deep links in Epicyclic.",

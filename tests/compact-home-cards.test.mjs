@@ -6,16 +6,27 @@ import { renderPages } from '../scripts/templates.mjs';
 const [profile, projects, technologies] = await Promise.all(['profile', 'projects', 'technologies'].map(async name => JSON.parse(await readFile(new URL(`../data/${name}.json`, import.meta.url)))));
 const pages = renderPages({ profile, projects, technologies });
 const home = pages.find(page => page.route === '/').content;
-const escaped = text => text.replaceAll('&', '&amp;').replaceAll("'", '&#39;');
+const escaped = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 
-test('each complete Home project card contains its information and one image without slideshow controls', () => {
-  const cards = [...home.matchAll(/<article class="project-feature card[\s\S]*?<\/article>/g)].map(match => match[0]);
+test('Home Selected Projects links each captioned card to its All Projects entry', () => {
+  const cards = [...home.matchAll(/<article class="project-photo-card" data-project-preview[\s\S]*?<\/article>/g)].map(match => match[0]);
   assert.equal(cards.length, projects.length);
   projects.forEach((project, index) => {
     const card = cards[index];
-    for (const text of [project.title, project.role, project.summary]) assert.ok(card.includes(escaped(text)), text);
-    for (const href of [`/projects/${project.id}/`, project.sourceUrl, project.liveUrl].filter(Boolean)) assert.ok(card.includes(`href="${href}"`));
+    assert.ok(card.includes(`href="/projects/#project-${project.id}"`));
+    assert.ok(card.includes(`src="${project.previewScreens[0].src}"`));
+    assert.ok(card.includes(`<p class="project-photo-category">${escaped(project.category)}</p>`));
+    assert.ok(card.includes(`<h3 class="project-photo-title">${escaped(project.title)}</h3>`));
+    assert.doesNotMatch(card,/data-details-open|data-project-id=|project-photo-category"><span>\d+/);
+    assert.doesNotMatch(card,/project-summary|project-role|class="tags"|View Project|Case Study|Source|Live Site/);
     const gallery=home.match(new RegExp(`<section data-project-panel="${project.id}"[\\s\\S]*?</section>`))[0];
+    assert.ok(gallery.includes(escaped(project.title)));
+    assert.ok(gallery.includes(escaped(project.role)));
+    assert.ok(gallery.includes(escaped(project.summary)));
+    const facts=gallery.match(/<dl class="project-details-facts">([\s\S]*?)<\/dl>/)[1];
+    assert.match(facts,/<dt>Role<\/dt>/);assert.match(facts,/<dt>Category<\/dt>/);assert.match(facts,/<dt>Status<\/dt>/);
+    assert.doesNotMatch(facts,/<dt>Tools<\/dt>|class="tags"/);
+    assert.equal((facts.match(/<dt>/g)||[]).length,3);
     assert.doesNotMatch(gallery, /data-preview-prev|data-preview-next|data-preview-select|data-preview-count/);
     for (const screen of project.previewScreens) {
       assert.ok(gallery.includes(`id="preview-${project.id}-${screen.id}"`));

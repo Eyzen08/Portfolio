@@ -4,6 +4,7 @@ import { join, resolve, dirname, sep, extname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildSite } from './build.mjs';
 import github from '../api/github.js';
+import contact from '../api/contact.js';
 import { execFileSync } from 'node:child_process';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -20,6 +21,11 @@ export function createDevServer() {
       res.status = code => { res.statusCode = code; return res; };
       res.json = value => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(value)); };
       return github(req, res);
+    }
+    if (req.url?.split('?')[0] === '/api/contact') {
+      res.status = code => { res.statusCode = code; return res; };
+      res.json = value => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(value)); };
+      return contact(req, res);
     }
     if (!['GET', 'HEAD'].includes(req.method)) { res.setHeader('Allow', 'GET, HEAD'); res.writeHead(405); return res.end('Method not allowed'); }
     let pathname;

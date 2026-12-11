@@ -15,7 +15,11 @@ test('local preview serves routes and refuses encoded traversal', async () => {
     const policy=page.headers.get('content-security-policy');
     assert.match(policy,/connect-src 'self' https:\/\/formspree.io https:\/\/tiles.openfreemap.org/);
     assert.match(policy,/worker-src 'self'/);
+    assert.match(policy,/form-action 'self' https:\/\/formspree.io/);
     assert.doesNotMatch(policy,/unsafe-eval|unsafe-inline/);
+    const contact = await fetch(`${origin}/api/contact`);
+    assert.equal(contact.status,405);
+    assert.equal(contact.headers.get('allow'),'POST');
     assert.equal((await fetch(`${origin}/assets/site.css`)).headers.get('content-type'), 'text/css; charset=utf-8');
     const missing = await fetch(`${origin}/does-not-exist/`);
     assert.equal(missing.status, 404);

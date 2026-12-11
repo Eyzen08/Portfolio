@@ -32,13 +32,25 @@ test('MemoChro is a personal project after Toyota, with separate case study and 
   assert.deepEqual(project.cardTechnologies,['nextjs','react','typescript','supabase','vercel']);
   for(const route of ['/','/projects/']){
     const html=pages.find(p=>p.route===route).content;
-    const card=[...html.matchAll(/<article class="(?:project-feature|project-card)[\s\S]*?<\/article>/g)].map(m=>m[0]).find(row=>row.includes('MemoChro'));
-    assert.match(card,/href="\/projects\/memochro\/" >View Project/);
-    assert.match(card,/Contributions &amp; features/);
-    assert.match(card,/href="https:\/\/github.com\/Eyzen08\/MemoChro"/);
-    assert.match(card,/href="https:\/\/memochro.vercel.app\/"/);
-    assert.ok(card.includes(`href="${project.previewScreens[0].src}"`));
-    assert.doesNotMatch(card,/featured-badge|Client [Pp]roject/);
+    if(route==='/'){
+      const card=[...html.matchAll(/<article class="project-photo-card"[\s\S]*?<\/article>/g)].map(m=>m[0]).find(row=>row.includes('href="/projects/#project-memochro"'));
+      assert.ok(card.includes('href="/projects/#project-memochro"'));
+      assert.doesNotMatch(card,/data-details-open|data-project-id=/);
+      assert.ok(card.includes(`src="${project.previewScreens[0].src}"`));
+      assert.doesNotMatch(card,/project-role|project-summary|class="tags"|href="https:/);
+      const details=html.match(/<section data-project-panel="memochro"[\s\S]*?<\/section>/)[0];
+      assert.match(details,/href="https:\/\/github.com\/Eyzen08\/MemoChro"/);
+      assert.match(details,/href="https:\/\/memochro.vercel.app\/"/);
+      assert.match(details,/Personal project/);
+    }else{
+      const card=[...html.matchAll(/<article class="(?:project-feature|project-card)[\s\S]*?<\/article>/g)].map(m=>m[0]).find(row=>row.includes('MemoChro'));
+      assert.match(card,/href="\/projects\/memochro\/" >View Project/);
+      assert.match(card,/Contributions &amp; features/);
+      assert.match(card,/href="https:\/\/github.com\/Eyzen08\/MemoChro"/);
+      assert.match(card,/href="https:\/\/memochro.vercel.app\/"/);
+      assert.ok(card.includes(`href="${project.previewScreens[0].src}"`));
+      assert.doesNotMatch(card,/featured-badge|Client [Pp]roject/);
+    }
   }
 });
 

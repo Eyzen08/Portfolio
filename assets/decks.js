@@ -82,6 +82,23 @@ export function initDecks() {
 
 export function initProjectPreviews() {
   const dialog=document.querySelector('[data-project-viewer]');
+  const imageDialog=document.querySelector('[data-project-image-viewer]');
+  if(imageDialog && typeof imageDialog.showModal==='function'){
+    const image=imageDialog.querySelector('[data-project-image]');
+    const caption=imageDialog.querySelector('[data-project-image-caption]');
+    const closeImage=imageDialog.querySelector('[data-project-image-close]');
+    document.querySelectorAll('[data-image-preview]').forEach(trigger=>trigger.addEventListener('click',()=>{
+      const source=trigger.querySelector('.preview-image');
+      if(!source)return;
+      image.src=source.currentSrc||source.src;
+      image.alt=source.alt;
+      caption.textContent=trigger.dataset.imageCaption||source.alt;
+      if(!imageDialog.open)imageDialog.showModal();
+    }));
+    closeImage.addEventListener('click',()=>imageDialog.close());
+    imageDialog.addEventListener('click',event=>{if(event.target===imageDialog)imageDialog.close();});
+    imageDialog.addEventListener('close',()=>{image.removeAttribute('src');image.alt='';caption.textContent='';});
+  }
   if(!dialog || typeof dialog.showModal!=='function')return;
   const panels=[...dialog.querySelectorAll('[data-project-panel]')];
   const close=dialog.querySelector('[data-preview-close]');
@@ -112,7 +129,8 @@ export function initProjectPreviews() {
     if(!showProject(link.dataset.projectId))return;
     if(!dialog.open){
       try{dialog.showModal();}catch{return;}
-      opener=link;
+      const copy=link.closest('[data-project-carousel-copy]');
+      opener=copy?document.querySelector('[data-project-preview][data-project-index="'+copy.dataset.projectIndex+'"] .project-photo-link')||link:link;
     }
     event.preventDefault();
     document.documentElement.classList.add('preview-open');close.focus();dialog.scrollTop=0;

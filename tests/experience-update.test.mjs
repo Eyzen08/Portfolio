@@ -34,6 +34,14 @@ test('education remains exactly the two supplied institutions, qualifications an
   ]);
 });
 
+test('Home experience bullets use Education-style hollow timeline markers without changing résumé bullets',async()=>{
+  const css=await read('assets/redesign.css');
+  assert.match(css,/\.home-background \.experience-bullets\{[^}]*list-style:none;[^}]*padding-left:0;[^}]*row-gap:0/);
+  assert.match(css,/\.home-background \.experience-bullets li\{[^}]*border-left:1px solid var\(--line\)/);
+  assert.match(css,/\.home-background \.experience-bullets li::before\{[^}]*border-radius:50%;[^}]*background:var\(--surface-alt\)/);
+  assert.doesNotMatch(css,/\.resume-main \.experience-bullets li::before/);
+});
+
 test('full motion remains the default independently of the OS motion preference',async()=>{
   for(const path of ['assets/site.css','assets/redesign.css','assets/motion.css','assets/home.js','assets/decks.js','assets/motion.js']) {
     const source=await read(path);
