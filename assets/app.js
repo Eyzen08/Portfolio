@@ -207,6 +207,5 @@ if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange',()=>{if(visible&&!document.hidden&&Date.now()-lastFetch>=300000)populate();});
   }
 
-  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
   initMotion();
 }

@@ -122,6 +122,37 @@ function initCardHover() {
   };
 }
 
+export function initExperienceHover() {
+  if(typeof document==='undefined'||typeof matchMedia!=='function')return ()=>{};
+  const rows=[...document.querySelectorAll('.experience-row')];
+  if(!rows.length)return ()=>{};
+  const fine=matchMedia('(hover: hover) and (pointer: fine)');
+  const pointerOpened=new Set();
+  const enter=event=>{
+    if(event.pointerType==='touch'||!fine.matches)return;
+    event.currentTarget.open=true;
+    pointerOpened.add(event.currentTarget);
+  };
+  const leave=event=>{
+    const row=event.currentTarget;
+    if(event.pointerType==='touch'||!fine.matches||row.contains(event.relatedTarget))return;
+    row.open=false;
+    pointerOpened.delete(row);
+  };
+  const capabilityChange=()=>{
+    if(fine.matches)return;
+    for(const row of pointerOpened)row.open=false;
+    pointerOpened.clear();
+  };
+  for(const row of rows){row.addEventListener('pointerenter',enter);row.addEventListener('pointerleave',leave);}
+  fine.addEventListener('change',capabilityChange);
+  return ()=>{
+    for(const row of rows){row.removeEventListener('pointerenter',enter);row.removeEventListener('pointerleave',leave);}
+    fine.removeEventListener('change',capabilityChange);
+    pointerOpened.clear();
+  };
+}
+
 export function initMotion() {
   if(typeof document==='undefined' || typeof window==='undefined') return ()=>{};
   previousCleanup?.();
@@ -192,6 +223,7 @@ export function initMotion() {
   } catch { return ()=>{}; }
 
   const cleanupCards=initCardHover();
+  const cleanupExperience=initExperienceHover();
   const register=(node,run)=>{
     const bounds=node.getBoundingClientRect();
     // Late initialization must not make already-readable content disappear.
@@ -254,7 +286,7 @@ export function initMotion() {
   window.addEventListener('blur',resetPointer);fine.addEventListener('change',resetPointer);
   window.addEventListener('pagehide',hide);window.addEventListener('pageshow',show);
   function cleanup(){
-    cleanupCards();
+    cleanupCards();cleanupExperience();
     observer.disconnect();cancelEffects();cancelAnimationFrame(frame);resetScroll();
     if(hero)hero.dataset.motionRunning='false';
     window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);

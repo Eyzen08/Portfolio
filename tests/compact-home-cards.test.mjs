@@ -48,8 +48,11 @@ test('Home retains all nine recent credentials and all ten supplied document pre
 test('matching Education and Experience panels retain every record and bullet', () => {
   const foundation = home.slice(home.indexOf('id="education"'), home.indexOf('id="training"'));
   assert.equal((foundation.match(/name="experience-rows"/g) || []).length, profile.experience.length);
+  assert.equal((foundation.match(/class="experience-row" data-tilt/g) || []).length, profile.experience.length);
+  assert.doesNotMatch(foundation, /<details[^>]*\bopen(?:\s|>)/);
   assert.match(foundation, /— Education/);
-  assert.match(foundation, /Student training &amp; work immersion/);
+  assert.match(foundation, /My Training &amp; Work Immersion/);
+  assert.match(foundation, /href="\/resume\/">Explore My Resume/);
   for (const item of [...profile.education, ...profile.experience]) {
     for (const text of [item.title, item.organization, item.period, item.location, ...(item.bullets || [])].filter(Boolean)) assert.ok(foundation.includes(escaped(text)), text);
   }

@@ -14,6 +14,20 @@ const technologies = JSON.parse(await readFile(new URL('../data/technologies.jso
 const pages = renderPages({ profile, projects, technologies });
 const page = route => pages.find(item => item.route === route).content;
 
+test('external links open in new tabs while portfolio navigation stays in place', () => {
+  for (const item of pages) {
+    const html = shell(item, { profile });
+    const links = [...html.matchAll(/<a\b[^>]*href="https?:\/\/[^"]*"[^>]*>/gi)].map(([anchor]) => anchor);
+    for (const anchor of links) {
+      assert.match(anchor, /target="_blank"/);
+      assert.match(anchor, /rel="noopener noreferrer"/);
+    }
+  }
+  const home = shell(pages.find(item => item.route === '/'), { profile });
+  assert.match(home, /<a[^>]*href="#about"/);
+  assert.match(home, /<a class="availability-pill" href="\/contact\/"/);
+});
+
 test('Home and About keep the portrait and photo branding without the old workflow', async () => {
   const home = page('/');
   assert.match(home, /class="summary-grid"/);
@@ -62,7 +76,8 @@ test('Home and About share professional AI content without hobbies', () => {
   for (const html of [page('/'), about]) {
     for (const field of ['aboutSummary', 'aiApproach', 'aiLearning']) {
       assert.equal(typeof profile[field], 'string', field);
-      assert.ok(html.includes(profile[field]), `${field} is rendered`);
+      const rendered = field === 'aboutSummary' ? html.replace(/<strong>([^<]*)<\/strong>/g, '$1') : html;
+      assert.ok(rendered.includes(profile[field]), `${field} is rendered`);
     }
     assert.doesNotMatch(html, /data-hobby-|\/assets\/hobbies\/|Beyond the Code|Artwork Credits/);
   }
@@ -73,6 +88,8 @@ test('Home and About share professional AI content without hobbies', () => {
 test('résumé offers the supplied PDF, responsibilities, and a readable skills section', async () => {
   const html = page('/resume/');
   assert.match(html, /href="\/assets\/resume\/ej-christian-medilo-resume.pdf"[^>]*download/);
+  assert.match(html, /href="\/assets\/resume\/ej-christian-medilo-resume.pdf" target="_blank" rel="noopener">View Resume/);
+  assert.doesNotMatch(html, /data-print|Print Resume/);
   assert.match(html, /54-Hour NSTP OJT Trainee — Media and Information Technology \(MIT\) Department/);
   assert.match(html, /54-Hour NSTP/);
   assert.match(html, /80-Hour Work Immersion/);

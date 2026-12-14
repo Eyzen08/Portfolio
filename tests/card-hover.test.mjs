@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { initMotion } from '../assets/motion.js';
+import { initExperienceHover, initMotion } from '../assets/motion.js';
 
 function fixture(t,{fine=true,reduced=false,manualReduced=false,onlyMagnet=false}={}){
   const keys=['document','window','matchMedia','IntersectionObserver','requestAnimationFrame','cancelAnimationFrame'];
@@ -30,6 +30,19 @@ function fixture(t,{fine=true,reduced=false,manualReduced=false,onlyMagnet=false
   return {outer,inner,excluded,keyboard,events,windowEvents,media,frames,start(){cleanup=initMotion();},stop(){cleanup();},flush(){for(const [id,fn] of [...frames]){frames.delete(id);fn();}},move(target=outer,x=90,y=110,pointerType='mouse'){events.pointermove({target,clientX:x,clientY:y,pointerType});}};
 }
 
+function experienceFixture(t,{fine=true}={}){
+  const keys=['document','matchMedia'];
+  const saved=new Map(keys.map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]));
+  const listeners={},child={};
+  let cleanup;
+  const row={open:false,addEventListener(type,fn){listeners[type]=fn;},removeEventListener(type,fn){if(listeners[type]===fn)delete listeners[type];},contains(target){return target===child;}};
+  const media={matches:fine,addEventListener(type,fn){listeners.media=fn;},removeEventListener(type,fn){if(listeners.media===fn)delete listeners.media;}};
+  globalThis.document={querySelectorAll:selector=>selector==='.experience-row'?[row]:[]};
+  globalThis.matchMedia=()=>media;
+  t.after(()=>{cleanup?.();keys.forEach(key=>saved.get(key)?Object.defineProperty(globalThis,key,saved.get(key)):delete globalThis[key]);});
+  return {row,child,media,listeners,start(){cleanup=initExperienceHover();},enter(pointerType='mouse'){listeners.pointerenter({currentTarget:row,pointerType});},leave(pointerType='mouse',relatedTarget=null){listeners.pointerleave({currentTarget:row,pointerType,relatedTarget});}};
+}
+
 test('card hover tracks only the nearest card and batches coordinates once per frame',t=>{
   const f=fixture(t);f.start();
   assert.equal(f.outer.dataset.cardHover,'');assert.equal(f.excluded.dataset.cardHover,undefined);
@@ -42,6 +55,17 @@ test('card hover tracks only the nearest card and batches coordinates once per f
   f.move(f.inner);assert.equal(f.outer.dataset.cardActive,undefined);assert.equal(f.inner.dataset.cardActive,'true');
   assert.equal(f.outer.values.has('--card-rx'),false,'Leaving clears the tilt destination for a smooth return');
   f.events.pointerout({relatedTarget:null});assert.equal(f.inner.dataset.cardActive,undefined);assert.equal(f.frames.size,0);
+});
+
+test('experience rows open for fine-pointer hover, close outside the row, and ignore touch',t=>{
+  const f=experienceFixture(t);f.start();
+  f.enter();assert.equal(f.row.open,true);
+  f.leave('mouse',f.child);assert.equal(f.row.open,true,'Moving between descendants does not close the row');
+  f.leave();assert.equal(f.row.open,false);
+  f.enter('touch');assert.equal(f.row.open,false);
+  f.enter();assert.equal(f.row.open,true);
+  f.media.matches=false;f.listeners.media();assert.equal(f.row.open,false,'Switching to a coarse pointer closes hover-open rows');
+  f.enter();assert.equal(f.row.open,false);
 });
 
 test('selected CTA magnetism also works on routes without hover cards',t=>{

@@ -11,8 +11,9 @@ test('summary Home puts the professional overview before project evidence',()=>{
   const positions=ids.map(id=>home.indexOf(`id="${id}"`));
   assert.ok(positions.every(index=>index>=0));
   assert.deepEqual(positions,[...positions].sort((a,b)=>a-b));
-  assert.ok(home.includes(profile.aboutSummary));
-  assert.match(home,/href="#projects"/);assert.match(home,/href="\/resume\/"[^>]*>View Resume/);
+  assert.ok(home.replace(/<strong>([^<]*)<\/strong>/g,'$1').includes(profile.aboutSummary));
+  assert.ok(home.includes(`<p class="about-summary">I’m <strong>${profile.name}</strong>`));
+  assert.match(home,/href="#projects"/);assert.match(home,/href="\/resume\/"[^>]*>Explore My Resume/);
   assert.doesNotMatch(home,/class="bento-grid"|data-project-rail/);
   const features=[...home.matchAll(/<article class="project-feature[\s\S]*?<\/article>/g)].map(match=>match[0]);
   assert.equal(features.length,projects.length);

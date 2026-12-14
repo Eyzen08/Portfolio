@@ -40,7 +40,7 @@ test('UI headings and actions use Title Case while prose, official names, and de
   assert.match(page('/projects/sti-vio-log/'), /Tools around the Core Workflow/);
   assert.match(page('/projects/kwiztorya/'), /History through a Playable Sequence/);
   assert.match(page('/projects/kwiztorya/'), /State across Screens/);
-  assert.ok(page('/').includes(profile.aboutSummary));
+  assert.ok(page('/').replace(/<strong>([^<]*)<\/strong>/g, '$1').includes(profile.aboutSummary));
   for (const credential of profile.certifications) assert.ok(page('/training/').includes(credential.title.replaceAll('&', '&amp;')));
   for (const name of ['JavaScript', 'Node.js', 'PostgreSQL', 'GitHub', 'SharedPreferences', 'Socket.IO']) assert.ok(page('/stack/').includes(name));
   for (const item of pages) {
