@@ -8,7 +8,7 @@ const pages = renderPages({profile, projects, technologies});
 
 test('updated résumé facts reach Home, training, résumé and metadata', () => {
   assert.equal(profile.role, 'Aspiring Software Developer');
-  assert.equal(profile.positioning, 'Aspiring Software Developer | Full-Stack Web Development | Exploring AI Engineering');
+  assert.equal(profile.positioning, 'Full-Stack Software Developer | Web & Mobile Applications | Exploring AI Engineering');
   assert.equal(profile.certifications.length, 10);
   assert.equal(profile.aiTools.length, 8);
   assert.match(profile.summary, /fourth-year BSIT/i);

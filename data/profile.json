@@ -5,13 +5,13 @@
   "location": "Taguig City, Philippines",
   "email": "ejchristianmedilo12@gmail.com",
   "github": "Eyzen08",
-  "aboutSummary": "I’m EJ Christian Medilo, a fourth-year BSIT student at STI College Global City and an aspiring software developer. I build full-stack web and Android applications, learning through practical projects.",
+  "aboutSummary": "I’m EJ Christian Medilo, a fourth-year BSIT student at STI College Global City and an aspiring software engineer. I build full-stack web and mobile applications across academic, independent, and paid client projects.",
   "aboutIntroHeading": "Building Ideas with Code, Creativity, and AI.",
   "aboutIntroText": "I build practical web applications and thoughtful digital experiences by combining software development skills with AI-powered tools. I use AI to explore solutions, troubleshoot code, improve workflows, and accelerate development while continuously strengthening my own technical knowledge and problem-solving abilities.",
   "aiApproach": "I use AI to support development planning, code analysis, troubleshooting, research, implementation, and learning.",
   "aiLearning": "I’m exploring AI engineering and building my foundations through study and practical experimentation.",
-  "intro": "I build web and Android applications that connect clear interfaces, useful workflows, and reliable data.",
-  "summary": "I am a fourth-year BSIT student and aspiring software developer with hands-on experience building full-stack web and Android applications. I developed STI Vio-Log, a student discipline and community service management system, and led development of Kwiztorya, a Philippine history learning application. My experience includes React, Node.js, Express.js, PostgreSQL, Java, API integration, and application security, with a growing interest in AI engineering.",
+  "intro": "I build web and mobile applications that connect clear interfaces, useful workflows, and reliable data.",
+  "summary": "Fourth-year BSIT student and aspiring Software Engineer with experience developing and deploying full-stack web and mobile applications across academic, independent, and paid client projects. Served as Lead Programmer for a successfully defended capstone project and independently delivered a paid client website. Experienced in frontend and backend development, databases, APIs, authentication, security, and deployment. Actively exploring AI Engineering and AI-powered applications.",
   "goal": "I’m strengthening my full-stack development practice: designing clear interfaces, building reliable APIs, and deploying applications that solve practical problems. I’m also exploring how AI can support useful software experiences.",
   "interests": "I’m interested in AI and emerging technologies: discovering new tools, experimenting with AI-assisted development, and understanding how technology can improve software and user experiences.",
   "hobbies": "Outside development, I enjoy online games, movies, and anime. Gaming gives me a mix of competitive and collaborative experiences; movies and anime let me explore different stories, characters, and creative worlds.",
@@ -30,7 +30,7 @@
     {
       "id": "linkedin",
       "label": "LinkedIn",
-      "url": "https://www.linkedin.com/in/ej-christian-medilo-a09049426/"
+      "url": "https://www.linkedin.com/in/ej-christian-medilo/"
     },
     {
       "id": "instagram",
@@ -64,12 +64,8 @@
       "period": "2024",
       "location": "Upper Bicutan, Taguig City",
       "bullets": [
-        "Assisted with basic computer and software troubleshooting to address routine technical issues.",
-        "Supported computer and peripheral setup to prepare devices for departmental activities.",
-        "Responded to basic IT requests to support the department's day-to-day operations.",
-        "Organized digital files and departmental documents to improve access and information retrieval.",
-        "Processed graduate portraits to prepare images for school-related materials.",
-        "Refined graduate portraits and image assets to maintain consistent quality and professional presentation."
+        "Collaborated with MIT personnel and fellow trainees to prepare digital media and departmental documentation, coordinating assigned tasks to support school activities and team deliverables.",
+        "Edited graduation portraits and prepared digital materials using image-editing tools and departmental guidelines, applying supervisor feedback to deliver organized visuals for school use."
       ]
     },
     {
@@ -78,12 +74,8 @@
       "period": "2023",
       "location": "South Cembo, Makati City",
       "bullets": [
-        "Coordinated administrative tasks to support daily office operations.",
-        "Assisted with routine office activities to support established administrative workflows.",
-        "Maintained workplace records to meet documentation requirements.",
-        "Organized administrative records to make information easier to retrieve.",
-        "Responded to assigned technical requests from supervisors to support operational needs.",
-        "Handled assigned operational requests to help maintain smooth daily operations."
+        "Assisted IT personnel with assigned IT operations and technical-support activities, following established procedures and supervisor instructions to support day-to-day team tasks.",
+        "Worked alongside IT professionals to understand technical-support and troubleshooting workflows, applying supervisor guidance while completing assigned work immersion activities."
       ]
     }
   ],
@@ -91,7 +83,7 @@
     {
       "title": "Bachelor of Science in Information Technology (BSIT)",
       "organization": "STI College Global City",
-      "period": "2023–Present",
+      "period": "2023–Present · Expected July 2027",
       "preview": {
         "src": "/assets/education/sti-global-city.jpg",
         "width": 1200,
@@ -178,13 +170,12 @@
     {
       "title": "AWS Academy Graduate – Cloud Foundations",
       "organization": "AWS Academy",
-      "period": "2026",
-      "status": "Certification Pending",
+      "period": "December 11, 2026",
       "preview": {
-        "src": "/assets/certifications/aws-academy-cloud-foundations-preview.jpg",
-        "width": 1024,
-        "height": 687,
-        "alt": "Portfolio preview of AWS Academy Graduate – Cloud Foundations for EJ Christian Medilo; official school certificate pending"
+        "src": "/assets/certifications/aws-academy-cloud-foundations.png",
+        "width": 919,
+        "height": 711,
+        "alt": "AWS Academy Graduate – Cloud Foundations completion badge issued to EJ Christian Medilo"
       }
     },
     {
@@ -347,7 +338,7 @@
       "description": "I use Cursor for IDE-assisted editing, refactoring, codebase navigation, and keeping project changes consistent across files."
     }
   ],
-  "positioning": "Aspiring Software Developer | Full-Stack Web Development | Exploring AI Engineering",
+  "positioning": "Full-Stack Software Developer | Web & Mobile Applications | Exploring AI Engineering",
   "heroPortrait": {
     "src": "/assets/personal/ej-formal-cutout.png",
     "width": 1024,
