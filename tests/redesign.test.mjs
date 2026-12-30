@@ -88,7 +88,7 @@ test('résumé offers the supplied PDF, responsibilities, and a readable skills 
     await buildSite({ outDir: directory });
     const pdf = await readFile(join(directory, 'assets/resume/ej-christian-medilo-resume.pdf'));
     assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
-    assert.equal(createHash('sha256').update(pdf).digest('hex'), '789013513f4916e26205c61831ee166379b0d714c8a807b96a5683f3e713e641', 'The latest supplied PDF must remain unmodified');
+    assert.equal(createHash('sha256').update(pdf).digest('hex'), '5bfe28bc8c0391e0c43c8972b4d81fb55be346d6a93257d3ad180a02a4cb69dd', 'The latest supplied PDF must remain unmodified');
   } finally { await rm(directory, { recursive: true, force: true }); }
 });
 
